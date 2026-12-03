@@ -461,7 +461,7 @@ function construire(s, csv) {
   const groupe = (id, a) => a.length ? `<g id="${id}">\n${a.join('\n')}\n</g>\n` : '';
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}mm" height="${H}mm" viewBox="0 0 ${W} ${H}">\n` +
     (motifs.size ? '<defs>\n' + [...motifs].map(([id, { c, sombre }]) => `<pattern id="${id}" width="${f(1.3 * u)}" height="${f(1.3 * u)}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">` +
-      `<line x1="0" y1="0" x2="0" y2="${f(1.3 * u)}" stroke="${c}" stroke-opacity="${sombre ? 0.7 : 0.38}" stroke-width="${f((sombre ? 0.55 : 0.45) * u)}"/></pattern>`).join('\n') + '\n</defs>\n' : '') +
+      `<line x1="0" y1="0" x2="0" y2="${f(1.3 * u)}" stroke="${c}" stroke-opacity="${sombre ? 0.5 : 0.38}" stroke-width="${f((sombre ? 0.5 : 0.45) * u)}"/></pattern>`).join('\n') + '\n</defs>\n' : '') +
     `<rect id="page" x="0" y="0" width="${W}" height="${H}" fill="#ffffff"/>\n` +
     Object.entries(G).map(([id, a]) => groupe(id, a)).join('') + '</svg>\n';
   return { svg, erreurs, lesCles, W, H, A, trop: zone.h < 120 * u };

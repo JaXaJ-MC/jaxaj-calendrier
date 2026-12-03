@@ -95,7 +95,7 @@ test('récurrent : fond, bandes, liseré et texte de l\'organisateur, plus des h
   const surLegende = (mensuel.match(/fill="url\(#h-FFFFFF-s\)"/g) || []).length;
   assert.ok(surLegende >= 2, 'la case et la légende');
   // sur un fond sombre les hachures sont plus opaques que sur un fond clair
-  assert.match(mensuel, /id="h-FFFFFF-s"[^]*?stroke-opacity="0.7"/);
+  assert.match(mensuel, /id="h-FFFFFF-s"[^]*?stroke-opacity="0.5"/);
 });
 
 test('récurrent : les hachures prennent la couleur du texte, sombre sur un fond clair', () => {
