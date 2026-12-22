@@ -1,8 +1,8 @@
 # Calendrier annuel
 
-Génère à la volée le calendrier de l'année, en PNG ou en SVG. Les événements viennent de l'application des événements (`jaxaj-evenements`) : chaque adresse correspond à l'un de ses calendriers publics. Sans cette configuration, ils viennent d'une feuille Google Sheets publiée en CSV (ancien mode, voir « La feuille »). L'adresse de l'image ne change pas : l'image affichée est toujours celle du moment, au cache près.
+Génère à la volée le calendrier de l'année, en PNG ou en SVG. Les événements viennent de l'application des événements (`jaxaj-api-evenements`) : chaque adresse correspond à l'un de ses calendriers publics. Sans cette configuration, ils viennent d'une feuille Google Sheets publiée en CSV (ancien mode, voir « La feuille »). L'adresse de l'image ne change pas : l'image affichée est toujours celle du moment, au cache près.
 
-C'est l'un des éléments de l'outil de gestion du club : le service est un simple **lecteur** de `jaxaj-evenements`. Il ne contient aucune donnée, n'a ni compte ni mot de passe, et ne lit que la partie publique de l'API (sans connexion). Ce dépôt a été l'application d'origine (feuille Google) ; il est resté volontairement stable pendant que l'outil se construisait autour.
+C'est l'un des éléments de l'outil de gestion du club : le service est un simple **lecteur** de `jaxaj-api-evenements`. Il ne contient aucune donnée, n'a ni compte ni mot de passe, et ne lit que la partie publique de l'API (sans connexion). Ce dépôt a été l'application d'origine (feuille Google) ; il est resté volontairement stable pendant que l'outil se construisait autour.
 
 ## Le trajet d'une image
 
@@ -42,7 +42,7 @@ Sur un Mac : double-cliquer sur `Ouvrir le calendrier.command`. Il installe les 
 
 Ailleurs : `npm install --omit=dev` puis `npm start` (Node 16 ou plus ; la CI et le serveur utilisent Node 24).
 
-Avec Docker : `docker build -t calendrier-annuel .` puis `docker run -d -p 8642:8642 calendrier-annuel`.
+Avec Docker : `docker build -t jaxaj-calendrier .` puis `docker run -d -p 8642:8642 jaxaj-calendrier`.
 
 Le serveur relit `config.json` au démarrage : le redémarrer après une modification.
 
@@ -65,7 +65,7 @@ Pour afficher l'image sur un site : `<img src="https://jaxaj.maxo2.eu/calendrier
 
 ## Les événements
 
-L'application des événements (voir `jaxaj-evenements`) donne, pour chaque calendrier public, ses occurrences de l'année : séries comme « 2e vendredi » déjà calculées, exceptions appliquées. L'image ne garde que les occurrences non annulées, regroupe celles d'une série pour la légende et colore chaque événement d'après son organisateur principal : la couleur principale en fond, les autres couleurs en bandes à droite de la case (et dans la légende), le texte dans la couleur choisie. Ces couleurs viennent de la fiche de l'organisateur ; la clé `reglages.couleurs` de `config.json` ne sert plus que pour un organisateur qui n'en a pas. Les calendriers (« le Béarn et le Club », « tous les MC de la région »…) se définissent dans l'application des événements : l'image n'a rien à y régler.
+L'application des événements (voir `jaxaj-api-evenements`) donne, pour chaque calendrier public, ses occurrences de l'année : séries comme « 2e vendredi » déjà calculées, exceptions appliquées. L'image ne garde que les occurrences non annulées, regroupe celles d'une série pour la légende et colore chaque événement d'après son organisateur principal : la couleur principale en fond, les autres couleurs en bandes à droite de la case (et dans la légende), le texte dans la couleur choisie. Ces couleurs viennent de la fiche de l'organisateur ; la clé `reglages.couleurs` de `config.json` ne sert plus que pour un organisateur qui n'en a pas. Les calendriers (« le Béarn et le Club », « tous les MC de la région »…) se définissent dans l'application des événements : l'image n'a rien à y régler.
 
 La clé `evenements` de `config.json` :
 
