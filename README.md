@@ -2,13 +2,45 @@
 
 Génère à la volée le calendrier de l'année, en PNG ou en SVG. Les événements viennent de l'application des événements (`jaxaj-evenements`) : chaque adresse correspond à l'un de ses calendriers publics. Sans cette configuration, ils viennent d'une feuille Google Sheets publiée en CSV (ancien mode, voir « La feuille »). L'adresse de l'image ne change pas : l'image affichée est toujours celle du moment, au cache près.
 
+C'est l'un des éléments de l'outil de gestion du club : le service est un simple **lecteur** de `jaxaj-evenements`. Il ne contient aucune donnée, n'a ni compte ni mot de passe, et ne lit que la partie publique de l'API (sans connexion). Ce dépôt a été l'application d'origine (feuille Google) ; il est resté volontairement stable pendant que l'outil se construisait autour.
+
+## Le trajet d'une image
+
+```mermaid
+sequenceDiagram
+    actor N as Navigateur
+    participant X as nginx (/calendrier/)
+    participant S as Service Node (127.0.0.1:8642)
+    participant A as API publique des événements
+    N->>X: GET /calendrier/2027/bearn/calendrier.png
+    X->>S: transmis (GET seulement, 5 requêtes par seconde)
+    alt occurrences en cache
+        Note over S: lecture du cache (au plus cacheSecondes)
+    else
+        S->>A: GET /public/calendriers/bearn/occurrences?annee=2027
+        A-->>S: occurrences (séries calculées, couleurs, titre du calendrier)
+    end
+    Note over S: dessin du SVG (couleurs, bandes, hachures des mensuels, légende)
+    Note over S: conversion en PNG avec resvg (image aussi gardée en cache)
+    S-->>N: image, en-tête Cache-Control de cacheSecondes
+```
+
+Si l'API ne répond pas, la dernière version lue sert encore. Un calendrier inconnu, ou à lien secret sans le bon secret, renvoie 404.
+
+## Principes et limites
+
+- Une image par année et par calendrier public de l'application des événements : fond et bandes aux couleurs de l'organisateur principal, liseré facultatif, rendez-vous mensuels en hachures diagonales, légende avec les noms complets des organisateurs, titre = titre du calendrier + année.
+- Rien ne se règle par l'adresse : aucun paramètre d'URL n'est lu. La présentation vient de `config.json`, pour que personne ne fasse générer autre chose que les images prévues.
+- Les événements annulés n'apparaissent pas ; une occurrence déplacée apparaît à sa nouvelle date.
+- Limites : une image statique (pas cliquable, donc pas de liens d'inscription : ils demanderont la page web du calendrier, prévue plus tard) ; la mise en page est celle de l'impression (A4 à A1) ; un calendrier réservé s'obtient seulement avec son secret dans l'adresse ; la prise en compte d'une modification dans l'application a jusqu'à `cacheSecondes` de retard.
+
 ## Lancer
 
 Copier `config.example.json` en `config.json` et y régler l'adresse de l'application des événements (clé `evenements`). `config.json` n'est pas versionné : avec l'ancien mode, le lien de la feuille qu'il contient donne accès en lecture à la feuille.
 
 Sur un Mac : double-cliquer sur `Ouvrir le calendrier.command`. Il installe les dépendances la première fois, démarre le serveur et ouvre l'image de l'année prochaine.
 
-Ailleurs : `npm install --omit=dev` puis `npm start` (Node 16 ou plus).
+Ailleurs : `npm install --omit=dev` puis `npm start` (Node 16 ou plus ; la CI et le serveur utilisent Node 24).
 
 Avec Docker : `docker build -t calendrier-annuel .` puis `docker run -d -p 8642:8642 calendrier-annuel`.
 
@@ -81,7 +113,15 @@ Si Google ne répond pas, le serveur continue de servir la dernière version lue
 - `serveur.js` : serveur HTTP, cache et rendu PNG avec resvg.
 - `polices/` : polices du rendu PNG. Liberation Sans a les mêmes métriques qu'Arial ; licence SIL OFL dans `LICENCE-Liberation.txt`. Une police ajoutée ici est utilisable par le réglage `police`.
 
-## Déploiement sur la Dédibox
+## Tests
+
+`npm test` (tests de Node, dossier `test/`) : lecture des occurrences de l'application des événements, couleurs, hachures, légende, titre, calendrier à adresse secrète.
+
+## Déploiement
+
+Une poussée sur `main` lance, sur GitHub, la vérification (`node --check`, `npm test`, démarrage du serveur) puis `jaxaj-deployer calendrier` sur la Dédibox, qui copie l'application, lance `npm ci --omit=dev` et redémarre le service systemd `calendrier-jaxaj` (écoute sur `127.0.0.1:8642`, Node 24 installé dans `/opt`). nginx envoie `/calendrier/` à ce service (GET seulement, 5 requêtes par seconde et par adresse). Le `config.json` du serveur n'est pas versionné ; il pointe sur `https://jaxaj.maxo2.eu/evenements/public`. Aucun secret n'est nécessaire.
+
+### Installation initiale (historique)
 
 `deploiement/installer-dedibox.sh` installe ou met à jour le calendrier sur la Dédibox : utilisateur `jaxaj`, Node dans `/opt`, application dans `/home/jaxaj/calendrier`, service systemd `calendrier-jaxaj` sur `127.0.0.1:8642`, et nginx qui sert `jaxaj.maxo2.eu` depuis `/home/jaxaj/www` en envoyant `/calendrier/` au service, avec au plus 5 images par seconde et par adresse. Il attend à côté de lui un dossier `app/` (les fichiers de l'application et `polices/`), `index.html` et l'archive de Node. Il se lance en root : `sudo bash ~/calendrier-deploy/installer-dedibox.sh`. La configuration nginx qu'il remplace est sauvegardée dans `/root`.
 
